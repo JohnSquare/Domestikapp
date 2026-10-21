@@ -10,11 +10,17 @@ const firebaseConfig = {
   storageBucket: "domestikapp.firebasestorage.app",
   messagingSenderId: "292002315195",
   appId: "1:292002315195:web:b4361917e2fd6fc48d229e",
-  measurementId: "G-LJV58NM60L"
+  //measurementId: "G-LJV58NM60L"
 };
 // Inicializacion de Firebase
 const app = firebaseConfig.apiKey !== "AIzaSyAxXcckUCq8RrQ7n_LOhdqLOGX00eLCWVk" ? window.dbConfig.initializaApp(firebaseConfig) : null;
 const db = app ? window.dbConfig.getFirestore(app) : null;
+
+// ==============================================
+// 1. CREDENCIALES Y MENUS BASE DE LA APP
+// ==============================================
+const ADMIN_USER = "admin";
+const ADMIN_PASS = "1234";
 
 //Base de datos con los menús
 const menus = {
@@ -46,10 +52,9 @@ const menus = {
     domingo: {comida:"Aún por determinar.",cena:"Aún por determinar."}
   }
 };
-//Credenciales del administrador
-const ADMIN_USER = "admin";
-const ADMIN_PASS = "1234";
-
+// ==============================================
+// 1. REFERENCIAS AL DOM
+// ==============================================
 //Referencias a las 3 pantallas
 const pantallaLogin = document.getElementById("pantalla-login");
 const pantallaAdmin = document.getElementById("pantalla-admin");
@@ -60,24 +65,36 @@ const formAdmin = document.getElementById("form-admin");
 const btnInvitado = document.getElementById("btn-invitado");
 const mensajeError = document.getElementById("mensaje-error");
 
-// 1. Iniciar sesión como administrador
-formAdmin.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const user = document.getElementById("usuario-admin").value;
-  const pass = document.getElementById("password-admin").value;
+//Elementos del gestor de recetas
+const formReceta = document.getElementById("form-receta");
+const contenedorRecetas = document.getElementById("contenedor-recetas");
 
-  if(user == ADMIN_USER && pass == ADMIN_PASS){
-    localStorage.setItem("rolUsuario","admin");
-    mostrarVistaSegunRol();
-  }else{
-    mensajeError.style.display = "block";
-  }
-});
+// ==============================================
+// 1. AUTENTICACIÓN Y ROL DE USUARIOS
+// ==============================================
+
+// 1. Iniciar sesión como administrador
+if (formAdmin) {
+  formAdmin.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const user = document.getElementById("usuario-admin").value;
+    const pass = document.getElementById("password-admin").value;
+
+    if(user == ADMIN_USER && pass == ADMIN_PASS){
+      localStorage.setItem("rolUsuario","admin");
+      mostrarVistaSegunRol();
+    }else{
+      mensajeError.style.display = "block";
+    }
+  });
+}
 // 2. Iniciar sesión como Invitado
-btnInvitado.addEventListener("click", () => {
-  localStorage.setItem("rolUsuario", "invitado");
-  mostrarVistaSegunRol();
-});
+if(btnInvitado){
+  btnInvitado.addEventListener("click", () => {
+    localStorage.setItem("rolUsuario", "invitado");
+    mostrarVistaSegunRol();
+  });
+}
 // 3. Función para cerrar sesión
 function cerrarSesion(){
   localStorage.removeItem("rolUsuario");
@@ -108,7 +125,43 @@ function mostrarLogin() {
   formAdmin.reset();
   mensajeError.style.display = "none";
 }
+// ==============================================
+// 1. GESTIÓN DE RECETAS EN LA NUBE (FIREBASE)
+// ==============================================
 
+// Escucha activa en tiempo real de la colección 'recetas'
+if (db){
+  const RecetasRef = window.dbConfig.collection(db,"recetas");
+
+  window.dbConfig.onSnapshot(RecetasRef, (snapshot) =>{
+    const recetasCloud = [];
+    snapshot.forEach((doc) => {
+      recetasCloud.push({ id: doc.id, ...doc.data()});
+    });
+    renderizarRecetasCloud(recetasCloud);
+  });
+}
+// Guardar nueva receta en Firestore
+if (formReceta){
+  formReceta.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const nuevaReceta = {
+      titulo: document.getElementById("titulo-receta").value,
+      ingredientes: document.getElementById("ingredientes-receta").value,
+      pasos: document.getElementById("pasos-receta").value,
+      creadoEn: new Date()
+    };
+    if(db){
+      try{
+        await window.dbConfig.addDoc(window.dbConfig.collection(db, "recetas"), nuevaReceta);
+        formReceta.reset();
+      } catch (error) {
+        console.error("Error al añadir receta:", error);
+      }
+    }
+  });
+}
 // 5. Comprobar la sesión activa al abrir la app
 document.addEventListener("DOMContentLoaded", () => {
   mostrarVistaSegunRol();
