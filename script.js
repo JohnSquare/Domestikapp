@@ -162,15 +162,53 @@ if (formReceta){
     }
   });
 }
-// 5. Comprobar la sesión activa al abrir la app
-document.addEventListener("DOMContentLoaded", () => {
-  mostrarVistaSegunRol();
-});
-// 6. Función para renderizar los días en pantalla
+// Renderizar las recetas guardadas desde Firebase
+function renderizarRecetasCloud(listaRecetas){
+  if (!contenedorRecetas) return;
+  contenedorRecetas.innerHTML="";
+
+  if (listaRecetas.length === 0) {
+    contenedorRecetas.innerHTML = "<p>No hay recetas en la nube todavía.</p>";
+    return;    
+  }
+  listaRecetas.forEach((receta) => {
+    const tarjeta = document.createElement("div");
+    tarjeta.className = "tarjeta-receta";
+    tarjeta.innerHTML = `
+    <h3>${receta.titulo}</h3>
+    <p><strong>Ingredientes:</strong> ${receta.ingredientes}</p>
+    <p><strong>Preparación:</strong> ${receta.pasos}</p>
+    <button class= "btn-eliminar" onclick="eliminarRecetaCloud('${receta.id}')">Eliminar</button>
+    `;
+    contenedorRecetas.appendChild(tarjeta);
+  });
+}
+
+//Eliminar receta en Firestone por ID de documento
+async function eliminarRecetaCloud(idDoc) {
+  if (db) {
+    try {      
+      await window.dbConfig.deleteDoc(window.dbConfig.doc(db, "recetas", idDoc));
+    } catch (error) {
+      console.error("Error al elimnar la receta:", error);
+    }
+  }
+}
+
+// ==============================================
+// 1. MENU SEMANAL (INVITADOS)
+// ==============================================
 function cargarSemana(numSemana){
   const contenedor = document.getElementById("contenedor-dias");
-  contenedor.innerHTML = ""; // Vacíamos el contenedor antes de dibujar
-
+  if (!contenedor) return;
+  
+    contenedor.innerHTML = ""; // Vacíamos el contenedor antes de dibujar
+  
+    const botones = document.querySelectorAll(".btn-semana");
+    botones.forEach((btn, idx) => {
+    btn.classList.toggle("active", idx +1 === numSemana);
+  });
+  
   const semana = menus[numSemana];
 
   // Recorremos cada día del objeto 'semana'
@@ -182,14 +220,27 @@ function cargarSemana(numSemana){
     tarjeta.className = "tarjeta-dia";
 
     tarjeta.innerHTML= `
-    <h3>${dia.toUpperCase()}</h3>
-    <p><strong>Comida:</strong> ${datosDia.comida}</P>
-    <p><strong>Cena:</strong> ${datosDia.cena}</P>
+    <div class = "cabecera-card">
+      <h3>${dia.toUpperCase()}</h3>
+      <span class "badge">Completado ·</span>
+    </div>
+    <p><strong>Comida:</strong> ${datosDia.comida}</p>
+    <p><strong>Cena:</strong> ${datosDia.cena}</p>
     `;
-
+    tarjeta.addEventListener("click", () => {
+      tarjeta.classList.toggle("hecho");
+    });
+    
     // Inyectamos la tarjeta dentro del contenedor
     contenedor.appendChild(tarjeta);
   }
 }
+// ==============================================
+// 1. INICIALIZACIÓN
+// ==============================================
+document.addEventListener("DOMContentLoaded", () => {
+  mostrarVistaSegunRol();
+});
+
 // 3. Cargamos la Semana 1 por defecto
 //cargarSemana(1); 
