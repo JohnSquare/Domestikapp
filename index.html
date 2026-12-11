@@ -4,17 +4,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mi menú semanal</title>
-  <!--
-      Need a visual blank slate?
-      Remove all code in `styles.css`!
-    -->
+  <title>Gestor de Recetas y Menús - Domestikapp</title>  
   <link rel="stylesheet" href="styles.css" />
-  <!-- <script type="module" src="script.js"></script>-->
+
   <!-- Módulos de Firebase -->
   <script type="module">
     // Import the functions you need from the SDKs you need
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      deleteDoc,
+      doc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+    
+    // Exponer funciones globalmente para usa en script estándar
+    window.dbConfig = {initializeApp, getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot };
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-analytics.js";
     // TODO: Add SDKs for Firebase products that you want to use
     // https://firebase.google.com/docs/web/setup#available-libraries

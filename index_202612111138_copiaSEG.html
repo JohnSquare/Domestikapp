@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestor de Recetas y Menús - Domestikapp</title>  
+  <link rel="stylesheet" href="styles.css" />
+  <!-- <script type="module" src="script.js"></script>-->
+  <!-- Módulos de Firebase -->
+  <script type="module">
+    // Import the functions you need from the SDKs you need
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-analytics.js";
+    // TODO: Add SDKs for Firebase products that you want to use
+    // https://firebase.google.com/docs/web/setup#available-libraries
+  
+    // Your web app's Firebase configuration
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+    const firebaseConfig = {
+      apiKey: "AIzaSyAxXcckUCq8RrQ7n_LOhdqLOGX00eLCWVk",
+      authDomain: "domestikapp.firebaseapp.com",
+      projectId: "domestikapp",
+      storageBucket: "domestikapp.firebasestorage.app",
+      messagingSenderId: "292002315195",
+      appId: "1:292002315195:web:b4361917e2fd6fc48d229e",
+      measurementId: "G-LJV58NM60L"
+    };
+  
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+  </script>
+</head>
+
+<body>
+  <!-- PANTALLA 1: LOGIN -->
+  <div id="pantalla-login" class="contenedor-login">
+    <div class="tarjeta-login">
+      <h2>Bienvenido/a</h2>
+      <p>Selecciona tu modo de acceso</p>
+      <!-- Formulario para Administrador -->
+      <form id="form-admin">
+        <div class="grupo-campo">
+          <label for="usuario-admin">Usuario</label>
+          <input type="text" id="usuario-admin" placeholder="Ej: admin" required>
+        </div>
+
+        <div class="grupo-campo">
+          <label for="password-admin">Contraseña</label>
+          <input type="password" id="password-admin" placeholder="************" required>
+        </div>
+
+        <p id="mensaje-error" class="error-texto" style="display: none;">Credenciales incorrectas</p>
+        <button type="submit" class="btn-primary">Entrar como Admin</button>
+      </form>
+
+      <div class="separador">
+        <span>o</span>
+      </div>
+
+      <!-- Botón para invitados -->
+      <button id="btn-invitado" class="btn-secondary">Entrar como Invitado</button>
+    </div>
+  </div>
+      <!-- PANTALLA 2: BIENVENIDA ADMINISTRADOR (Futuro Gestor de Recetas) -->
+      <div id="pantalla-admin" class="oculto">
+        <header class="barra-superior">
+          <h1>Panel de Administración</h1>
+          <button class="btn-logout" onclick="cerrarSesion()">Cerrar sesión</button>
+        </header>
+
+        <main class="contenedor-bienvenida">
+          <h2>¡Bienvenido, Administrador! </h2>
+          <p>Aquí se ubicará en breves el gestor de recetas.</p>
+        </main>
+      </div>
+
+      <!-- PANTALLA 3: MENÚ SEMANAL (Invitados) -->
+      <div id="pantalla-invitado" class="oculto">
+        <header>
+          <div class="barra-superior">
+            <h1>Menú Semanal</h1>
+            <button class="btn-logout" onclick="cerrarSesion()">Cerrar sesión</button>
+          </div>
+          <div class="selector-semana">
+            <button class="btn-semana" onclick="cargarSemana(1)">Semana 1</button>
+            <button class="btn-semana" onclick="cargarSemana(2)">Semana 2</button>
+            <button class="btn-semana" onclick="cargarSemana(3)">Semana 3</button>
+          </div>
+        </header>
+        <main id="contenedor-dias"></main>
+      </div>
+      <script src="script.js"></script>
+</body>
+
+</html>
