@@ -74,16 +74,39 @@
       <button id="btn-invitado" class="btn-secondary">Entrar como Invitado</button>
     </div>
   </div>
-      <!-- PANTALLA 2: BIENVENIDA ADMINISTRADOR (Futuro Gestor de Recetas) -->
+      <!-- PANTALLA 2: ADMINISTRADOR Y GESTOR DE RECETAS EN LA NUBE -->
       <div id="pantalla-admin" class="oculto">
         <header class="barra-superior">
-          <h1>Panel de Administración</h1>
+          <h1>Panel de Administración </h1>          
           <button class="btn-logout" onclick="cerrarSesion()">Cerrar sesión</button>
         </header>
 
-        <main class="contenedor-bienvenida">
-          <h2>¡Bienvenido, Administrador! </h2>
-          <p>Aquí se ubicará en breves el gestor de recetas.</p>
+        <main class="contenedor-admin">
+          <h3>¡Bienvenido administrador!</h3>
+          <section class="formulario-receta">            
+            <h2>Añadir Nueva Receta (Nube)</h2>
+            <form id="form-receta">
+              <div class="grupo-campo">
+                <label for="titulo-receta">Nombre de la receta:</label>
+                <input type="text" id="titulo-receta" placeholder="Ej: Lentejas a la riojana" required>
+              </div>
+              <div class="grupo-campo">
+                <label for="ingredientes-receta">Ingredientes (separados por comas):</label>
+                <textarea id="ingredientes-receta" rows="3" placeholder="Lentejas, chorizo, zanahoria..." required></textarea>
+              </div>
+              <div class="grupo-campo">
+                <label for="pasos-receta">Nombre de la receta:</label>
+                <textarea id="pasos-receta" rows="4" placeholder="1. Sofreir las verduras..." required></textarea>
+              </div>
+              <button type="submit" class="btn-primary">Guardar en Firebase</button>
+            </form>
+          </section>
+          <section class="lista-recetas-container">
+            <h2>Recetario Compartido</h2>
+            <div id="contenedor-recetas">
+              <!--Las recetas se cargan directamente desde Firestore -->
+            </div>
+          </section>
         </main>
       </div>
 
